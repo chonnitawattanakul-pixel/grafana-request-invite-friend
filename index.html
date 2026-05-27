@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invite Friend — Activity Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0f1117;
+    --bg2:       #16191f;
+    --bg3:       #1e2128;
+    --border:    #2a2d35;
+    --border2:   #353840;
+    --text1:     #e8eaf0;
+    --text2:     #8b909c;
+    --text3:     #555a66;
+    --blue:      #4f8ef7;
+    --blue-bg:   #1a2540;
+    --blue-text: #93b8ff;
+    --green:     #3ecf8e;
+    --green-bg:  #0f2a1e;
+    --green-text:#6ee7b7;
+    --amber:     #f5a623;
+    --amber-bg:  #2a1e0a;
+    --amber-text:#fcd48a;
+    --red:       #e5534b;
+    --red-bg:    #2a0f0f;
+    --red-text:  #f9a8a4;
+    --mono:      'IBM Plex Mono', monospace;
+    --sans:      'IBM Plex Sans Thai', sans-serif;
+    --radius-sm: 6px;
+    --radius:    10px;
+    --radius-lg: 14px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text1);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 32px;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .topbar-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text1);
+    letter-spacing: -0.02em;
+  }
+  .topbar-sub {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 4px;
+    font-family: var(--mono);
+  }
+  .live-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--green-text);
+    background: var(--green-bg);
+    border: 1px solid #1f4032;
+    border-radius: 99px;
+    padding: 4px 12px;
+  }
+  .live-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50%      { opacity: 0.3; }
+  }
+
+  /* ── SECTION LABEL ── */
+  .sec-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 12px;
+  }
+
+  /* ── STAT CARDS ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .stat-card.blue::before  { background: var(--blue); }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.amber::before { background: var(--amber); }
+  .stat-card.red::before   { background: var(--red); }
+
+  .stat-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+  .stat-num {
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-card.blue  .stat-num { color: var(--blue-text); }
+  .stat-card.green .stat-num { color: var(--green-text); }
+  .stat-card.amber .stat-num { color: var(--amber-text); }
+  .stat-card.red   .stat-num { color: var(--red-text); }
+  .stat-sub {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  /* ── MID PANELS ── */
+  .mid-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row-label { color: var(--text2); }
+  .stat-row-val {
+    font-weight: 600;
+    font-family: var(--mono);
+    color: var(--text1);
+    font-size: 13px;
+  }
+  .stat-row-val.hi { color: var(--green-text); }
+
+  /* ── PLAYTIME ── */
+  .pt-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .pt-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+  .pt-card.done {
+    background: var(--green-bg);
+    border-color: #1f4032;
+  }
+  .pt-range {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+  .pt-num {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text1);
+    line-height: 1;
+  }
+  .pt-card.done .pt-num { color: var(--green-text); }
+  .pt-sub {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 5px;
+  }
+  .pt-card.done .pt-sub { color: var(--green); }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .table-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .table-head-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text1);
+    letter-spacing: 0.02em;
+  }
+  .count-pill {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text3);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 3px 10px;
+  }
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl thead tr { background: var(--bg3); }
+  .tbl th {
+    padding: 9px 14px;
+    text-align: left;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .tbl td {
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: var(--text1);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl tbody tr:hover td { background: var(--bg3); }
+
+  .num-col { font-family: var(--mono); color: var(--text3); font-size: 11px; }
+  .name-col { font-weight: 600; color: var(--text1); }
+  .mono-sm  { font-family: var(--mono); font-size: 10.5px; color: var(--text3); }
+  .aid-col  { font-family: var(--mono); font-size: 11px; color: var(--blue-text); }
+  .code-col { font-family: var(--mono); font-size: 11px; color: var(--amber-text); }
+  .dash-col { color: var(--text3); font-family: var(--mono); }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+  }
+  .badge-inviter {
+    background: var(--blue-bg);
+    color: var(--blue-text);
+    border: 1px solid #1e3560;
+  }
+  .badge-invitee {
+    background: var(--amber-bg);
+    color: var(--amber-text);
+    border: 1px solid #3a2810;
+  }
+
+  .icon-yes { color: var(--green); font-size: 15px; }
+  .icon-no  { color: var(--border2); font-size: 15px; }
+
+  .footer {
+    font-size: 10px;
+    color: var(--text3);
+    font-family: var(--mono);
+    margin-top: 8px;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Invite Friend — Activity Monitor</div>
+    <div class="topbar-sub">20 ม.ค. 2569 — 20 ก.พ. 2569 &nbsp;|&nbsp; Cabal (Combo Interactive)</div>
+  </div>
+  <div class="live-pill">
+    <span class="live-dot"></span>
+    LIVE
+  </div>
+</div>
+
+<!-- SUMMARY STATS -->
+<div class="sec-label">Summary</div>
+<div class="stat-grid">
+  <div class="stat-card blue">
+    <div class="stat-label">Total Users</div>
+    <div class="stat-num">1,284</div>
+    <div class="stat-sub">ผูก /link แล้ว</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-label">Total Inviter</div>
+    <div class="stat-num">483</div>
+    <div class="stat-sub">สร้าง code แล้ว</div>
+  </div>
+  <div class="stat-card amber">
+    <div class="stat-label">Total Invitee</div>
+    <div class="stat-num">801</div>
+    <div class="stat-sub">กรอก code แล้ว</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">ชวนสำเร็จ</div>
+    <div class="stat-num">127</div>
+    <div class="stat-sub">≥5 คน / eligible reward</div>
+  </div>
+</div>
+
+<!-- MID PANELS -->
+<div class="mid-grid">
+  <div class="panel">
+    <div class="panel-title">👋 Inviter Stats</div>
+    <div class="stat-row"><span class="stat-row-label">ผูก /link แล้ว</span><span class="stat-row-val">483</span></div>
+    <div class="stat-row"><span class="stat-row-label">สร้าง /getcode แล้ว</span><span class="stat-row-val">412</span></div>
+    <div class="stat-row"><span class="stat-row-label">ชวนสำเร็จ ≥5 คน</span><span class="stat-row-val hi">127</span></div>
+    <div class="stat-row"><span class="stat-row-label">รับรางวัล SET A แล้ว</span><span class="stat-row-val hi">98</span></div>
+    <div class="stat-row"><span class="stat-row-label">ยังไม่กดรับ (unclaimed)</span><span class="stat-row-val">29</span></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">🤝 Invitee Stats</div>
+    <div class="stat-row"><span class="stat-row-label">กรอก code แล้ว</span><span class="stat-row-val">801</span></div>
+    <div class="stat-row"><span class="stat-row-label">มีตัวละคร ≥1 ตัว</span><span class="stat-row-val">779</span></div>
+    <div class="stat-row"><span class="stat-row-label">ครบ 10 ชั่วโมงแล้ว</span><span class="stat-row-val hi">344</span></div>
+    <div class="stat-row"><span class="stat-row-label">รับรางวัล SET B แล้ว</span><span class="stat-row-val hi">291</span></div>
+    <div class="stat-row"><span class="stat-row-label">ยังไม่กดรับ (unclaimed)</span><span class="stat-row-val">53</span></div>
+  </div>
+</div>
+
+<!-- PLAYTIME -->
+<div class="sec-label">⏱ Playtime Distribution (Invitee)</div>
+<div class="pt-grid">
+  <div class="pt-card">
+    <div class="pt-range">0 – 3 h</div>
+    <div class="pt-num">189</div>
+    <div class="pt-sub">คน</div>
+  </div>
+  <div class="pt-card">
+    <div class="pt-range">3 – 7 h</div>
+    <div class="pt-num">156</div>
+    <div class="pt-sub">คน</div>
+  </div>
+  <div class="pt-card">
+    <div class="pt-range">7 – 10 h</div>
+    <div class="pt-num">112</div>
+    <div class="pt-sub">คน</div>
+  </div>
+  <div class="pt-card done">
+    <div class="pt-range">10+ h</div>
+    <div class="pt-num">344</div>
+    <div class="pt-sub">✓ mission done</div>
+  </div>
+</div>
+
+<!-- USER LIST TABLE -->
+<div class="sec-label">👥 User List</div>
+<div class="table-wrap">
+  <div class="table-head">
+    <div class="table-head-title">รายชื่อผู้เข้าร่วม</div>
+    <div class="count-pill">10 จาก 1,284</div>
+  </div>
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Discord Name</th>
+        <th>Discord ID</th>
+        <th>AID</th>
+        <th>Role</th>
+        <th>Invite Code</th>
+        <th>Invitees</th>
+        <th>Playtime</th>
+        <th>Mission</th>
+        <th>Reward</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="num-col">1</td>
+        <td class="name-col">PlayerXX</td>
+        <td class="mono-sm">123456789012345678</td>
+        <td class="aid-col">10053421</td>
+        <td><span class="badge badge-inviter">Inviter</span></td>
+        <td class="code-col">INV-A1B2</td>
+        <td class="num-col">6</td>
+        <td class="num-col">10.5 h</td>
+        <td class="icon-yes">✓</td>
+        <td class="icon-yes">✓</td>
+      </tr>
+      <tr>
+        <td class="num-col">2</td>
+        <td class="name-col">NewPlayer</td>
+        <td class="mono-sm">234567890123456789</td>
+        <td class="aid-col">10067832</td>
+        <td><span class="badge badge-invitee">Invitee</span></td>
+        <td class="dash-col">—</td>
+        <td class="dash-col">—</td>
+        <td class="num-col">7.3 h</td>
+        <td class="icon-no">✕</td>
+        <td class="icon-no">✕</td>
+      </tr>
+      <tr>
+        <td class="num-col">3</td>
+        <td class="name-col">GamerPro</td>
+        <td class="mono-sm">345678901234567890</td>
+        <td class="aid-col">10042100</td>
+        <td><span class="badge badge-inviter">Inviter</span></td>
+        <td class="code-col">INV-C3D4</td>
+        <td class="num-col">3</td>
+        <td class="num-col">0.0 h</td>
+        <td class="icon-no">✕</td>
+        <td class="icon-no">✕</td>
+      </tr>
+      <tr>
+        <td class="num-col">4</td>
+        <td class="name-col">ShadowBlade99</td>
+        <td class="mono-sm">456789012345678901</td>
+        <td class="aid-col">10088765</td>
+        <td><span class="badge badge-invitee">Invitee</span></td>
+        <td class="dash-col">—</td>
+        <td class="dash-col">—</td>
+        <td class="num-col">10.0 h</td>
+        <td class="icon-yes">✓</td>
+        <td class="icon-yes">✓</td>
+      </tr>
+      <tr>
+        <td class="num-col">5</td>
+        <td class="name-col">CabalMaster</td>
+        <td class="mono-sm">567890123456789012</td>
+        <td class="aid-col">10031009</td>
+        <td><span class="badge badge-inviter">Inviter</span></td>
+        <td class="code-col">INV-E5F6</td>
+        <td class="num-col">5</td>
+        <td class="num-col">8.2 h</td>
+        <td class="icon-yes">✓</td>
+        <td class="icon-no">✕</td>
+      </tr>
+      <tr>
+        <td class="num-col">6</td>
+        <td class="name-col">DragonSlayer</td>
+        <td class="mono-sm">678901234567890123</td>
+        <td class="aid-col">10095544</td>
+        <td><span class="badge badge-invitee">Invitee</span></td>
+        <td class="dash-col">—</td>
+        <td class="dash-col">—</td>
+        <td class="num-col">3.5 h</td>
+        <td class="icon-no">✕</td>
+        <td class="icon-no">✕</td>
+      </tr>
+      <tr>
+        <td class="num-col">7</td>
+        <td class="name-col">NightHunter</td>
+        <td class="mono-sm">789012345678901234</td>
+        <td class="aid-col">10077321</td>
+        <td><span class="badge badge-inviter">Inviter</span></td>
+        <td class="code-col">INV-G7H8</td>
+        <td class="num-col">2</td>
+        <td class="num-col">0.0 h</td>
+        <td class="icon-no">✕</td>
+        <td class="icon-no">✕</td>
+      </tr>
+      <tr>
+        <td class="num-col">8</td>
+        <td class="name-col">IronWill</td>
+        <td class="mono-sm">890123456789012345</td>
+        <td class="aid-col">10062234</td>
+        <td><span class="badge badge-invitee">Invitee</span></td>
+        <td class="dash-col">—</td>
+        <td class="dash-col">—</td>
+        <td class="num-col">10.0 h</td>
+        <td class="icon-yes">✓</td>
+        <td class="icon-yes">✓</td>
+      </tr>
+      <tr>
+        <td class="num-col">9</td>
+        <td class="name-col">VoidWalker</td>
+        <td class="mono-sm">901234567890123456</td>
+        <td class="aid-col">10039871</td>
+        <td><span class="badge badge-invitee">Invitee</span></td>
+        <td class="dash-col">—</td>
+        <td class="dash-col">—</td>
+        <td class="num-col">6.1 h</td>
+        <td class="icon-no">✕</td>
+        <td class="icon-no">✕</td>
+      </tr>
+      <tr>
+        <td class="num-col">10</td>
+        <td class="name-col">LegendaryHero</td>
+        <td class="mono-sm">012345678901234567</td>
+        <td class="aid-col">10011452</td>
+        <td><span class="badge badge-inviter">Inviter</span></td>
+        <td class="code-col">INV-I9J0</td>
+        <td class="num-col">8</td>
+        <td class="num-col">12.0 h</td>
+        <td class="icon-yes">✓</td>
+        <td class="icon-yes">✓</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="footer">
+  AID = Game ID ภายในเกม Cabal &nbsp;|&nbsp; Discord ID = snowflake 18 หลัก &nbsp;|&nbsp; ✓ = สำเร็จ / ✕ = ยังไม่สำเร็จ
+</div>
+
+</body>
+</html>
